@@ -60,7 +60,8 @@ class CareAutoTagConfig(AppConfig):
                     "display": "Missing Consent",
                     "description": "This is a system generated tag to tag encounters that do not have a consent",
                     "priority": 1,
-                    "meta": {"owner": "care_auto_tag", "color": "#e7000b"},
+                    "meta": {"owner": "care_auto_tag"},
+                    "metadata": {"color": "#e7000b"},
                 },
             )
             action = "created" if created else "updated"

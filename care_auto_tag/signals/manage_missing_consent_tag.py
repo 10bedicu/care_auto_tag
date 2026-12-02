@@ -5,7 +5,7 @@ from rest_framework.exceptions import ValidationError as RestFrameworkValidation
 from care.emr.models.consent import Consent
 from care.emr.models.encounter import Encounter
 from care.emr.models.tag_config import TagConfig
-from care.emr.resources.tag.config_spec import TagResource
+from care.emr.resources.tag.config_spec import TagResource, TagSetRequest
 from care.emr.tagging.base import SingleFacilityTagManager
 from care_auto_tag.settings import plugin_settings as settings
 
@@ -21,7 +21,7 @@ def add_missing_consent_tag(sender, instance: Encounter, created: bool, **kwargs
             tag_manager.set_tags(
                 TagResource.encounter,
                 instance,
-                [settings.AUTO_TAG_MISSING_CONSENT_TAG_ID],
+                [TagSetRequest(tag=settings.AUTO_TAG_MISSING_CONSENT_TAG_ID)],
                 instance.created_by,
                 instance.facility,
             )
@@ -45,8 +45,9 @@ def remove_missing_consent_tag(sender, instance: Consent, created: bool, **kwarg
         tag_manager = SingleFacilityTagManager()
         try:
             tag_manager.unset_tags(
+                TagResource.encounter,
                 encounter,
-                [settings.AUTO_TAG_MISSING_CONSENT_TAG_ID],
+                [TagSetRequest(tag=settings.AUTO_TAG_MISSING_CONSENT_TAG_ID)],
                 encounter.created_by,
             )
         except ValueError as e:
