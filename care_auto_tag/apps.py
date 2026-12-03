@@ -16,16 +16,21 @@ class CareAutoTagConfig(AppConfig):
 
     def ready(self):
         if not settings.AUTO_TAG_MISSING_CONSENT_TAG_ID:
-            logger.warning(
+            logger.error(
                 "Skipping signal registration as AUTO_TAG_MISSING_CONSENT_TAG_ID is not set"
             )
         else:
             import care_auto_tag.signals.manage_missing_consent_tag  # noqa: F401
 
+            logger.info(
+                "Registered 'Missing Consent' signals (external_id=%s)",
+                settings.AUTO_TAG_MISSING_CONSENT_TAG_ID,
+            )
+
         def init_missing_consent_tag_config(**kwargs):
             if not settings.AUTO_TAG_MISSING_CONSENT_TAG_ID:
-                logger.warning(
-                    "Skipping 'Missing consent' tag config initialization as AUTO_TAG_CONSENT_MISSING_TAG_ID is not set"
+                logger.error(
+                    "Skipping 'Missing consent' tag config initialization as AUTO_TAG_MISSING_CONSENT_TAG_ID is not set"
                 )
                 return
 
@@ -45,10 +50,10 @@ class CareAutoTagConfig(AppConfig):
                 and missing_consent_tag.meta.get("owner") != "care_auto_tag"
             ):
                 logger.error(
-                    "Tag config with external_id {settings.AUTO_TAG_MISSING_CONSENT_TAG_ID} already exists, please change the external_id"
+                    f"Tag config with external_id {settings.AUTO_TAG_MISSING_CONSENT_TAG_ID} already exists, please change the external_id"
                 )
                 raise ValueError(
-                    "Tag config with external_id {settings.AUTO_TAG_MISSING_CONSENT_TAG_ID} already exists, please change the external_id"
+                    f"Tag config with external_id {settings.AUTO_TAG_MISSING_CONSENT_TAG_ID} already exists, please change the external_id"
                 )
 
             instance, created = TagConfig.objects.update_or_create(
